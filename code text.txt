@@ -1,0 +1,209 @@
+CREATE TABLE HardwareAssets (
+    AssetID INT AUTO_INCREMENT PRIMARY KEY,
+    AssetName VARCHAR(100),
+    AssetType VARCHAR(50), -- e.g., Laptop, Server, Router
+    SerialNumber VARCHAR(50),
+    PurchaseDate DATE,
+    Status VARCHAR(20), -- e.g., Active, Inactive
+    AssignedTo VARCHAR(100)
+);
+
+
+
+
+
+CREATE TABLE SoftwareAssets (
+    SoftwareID INT AUTO_INCREMENT PRIMARY KEY,
+    SoftwareName VARCHAR(100),
+    LicenseKey VARCHAR(50),
+    ExpiryDate DATE,
+    MaxUsers INT,
+    AssignedTo VARCHAR(100)
+);
+
+
+
+CREATE TABLE CloudServices (
+    ServiceID INT AUTO_INCREMENT PRIMARY KEY,
+    ServiceName VARCHAR(100),
+    Provider VARCHAR(50), -- e.g., AWS, Azure
+    SubscriptionDate DATE,
+    ExpiryDate DATE,
+    AssignedUsers TEXT -- List of assigned users
+);
+
+
+
+CREATE TABLE Assets (
+    AssetID INT AUTO_INCREMENT PRIMARY KEY,
+    AssetName VARCHAR(100),
+    AssetType VARCHAR(50),
+    SerialNumber VARCHAR(50),
+    PurchaseDate DATE,
+    DeploymentDate DATE,
+    MaintenanceDate DATE,
+    UpgradeDate DATE,
+    DisposalDate DATE,
+    Status ENUM('Active', 'In Maintenance', 'Upgraded', 'Disposed'),
+    DepreciationRate FLOAT, -- Percentage per year
+    WarrantyExpiry DATE,
+    SupportContractExpiry DATE,
+    AssignedTo VARCHAR(100)
+);
+
+
+
+CREATE TABLE MaintenanceSupportRecords (
+    RecordID INT AUTO_INCREMENT PRIMARY KEY,
+    AssetID INT NOT NULL,
+    MaintenanceDate DATE NOT NULL,
+    MaintenanceType VARCHAR(50) NOT NULL,  -- Examples: 'Scheduled Maintenance', 'Ad-Hoc Repair', 'Software Update'
+    Description TEXT,
+    Status VARCHAR(20) NOT NULL,           -- Examples: 'Completed', 'In Progress', 'Pending'
+    ReportedBy VARCHAR(100),               -- Person or department that reported the issue
+    FOREIGN KEY (AssetID) REFERENCES HardwareAssets(AssetID) ON DELETE CASCADE
+);
+
+CREATE TABLE UserAssignments (
+    UserID INT AUTO_INCREMENT PRIMARY KEY,
+    UserName VARCHAR(50),
+    Password VARCHAR(50), -- For storing user password
+    Role VARCHAR(50),
+    Department VARCHAR(50),
+    AssetAssigned VARCHAR(100),
+    AccessLevel ENUM('Admin', 'Technician', 'User'),
+    AssignedBy VARCHAR(50),
+    DateAssigned DATE
+);
+
+
+
+CREATE TABLE ComplianceRecords (
+    ComplianceID INT AUTO_INCREMENT PRIMARY KEY,
+    ComplianceType VARCHAR(100),
+    Description TEXT,
+    ComplianceDate DATE,
+    Status ENUM('Pending', 'Compliant', 'Non-Compliant'),
+    AssignedTo VARCHAR(100),
+    LastUpdated TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+
+CREATE TABLE AssetAnalytics (
+    AnalyticsID INT AUTO_INCREMENT PRIMARY KEY,
+    AssetID INT,
+    UtilizationRate DECIMAL(5,2),
+    LifetimeCost DECIMAL(10,2),
+    DowntimeHours INT,
+    ReportDate DATE,
+    FOREIGN KEY (AssetID) REFERENCES HardwareAssets(AssetID)
+);
+
+
+
+
+
+
+-- Inserting data into HardwareAssets table
+INSERT INTO HardwareAssets (AssetName, AssetType, SerialNumber, PurchaseDate, Status, AssignedTo)
+VALUES 
+('Dell Laptop', 'Laptop', 'SN123456', '2023-03-15', 'Active', 'John Doe'),
+('HP Server', 'Server', 'SN654321', '2022-07-10', 'Active', 'IT Department'),
+('Cisco Router', 'Router', 'SN111222', '2021-12-05', 'Inactive', 'Networking Team');
+
+-- Inserting data into SoftwareAssets table
+INSERT INTO SoftwareAssets (SoftwareName, LicenseKey, ExpiryDate, MaxUsers, AssignedTo)
+VALUES 
+('Microsoft Office', 'ABCDEF-12345-GHIJK-67890', '2024-12-31', 50, 'Admin Team'),
+('Adobe Photoshop', 'ZYXWV-54321-UTSRQ-09876', '2025-06-15', 20, 'Design Team');
+
+-- Inserting data into CloudServices table
+INSERT INTO CloudServices (ServiceName, Provider, SubscriptionDate, ExpiryDate, AssignedUsers)
+VALUES 
+('AWS Cloud', 'AWS', '2023-01-01', '2024-01-01', 'Alice, Bob, Charlie'),
+('Azure DevOps', 'Azure', '2023-05-10', '2024-05-10', 'Development Team');
+
+-- Inserting data into Assets table
+INSERT INTO Assets (AssetName, AssetType, SerialNumber, PurchaseDate, DeploymentDate, MaintenanceDate, UpgradeDate, DisposalDate, Status, DepreciationRate, WarrantyExpiry, SupportContractExpiry, AssignedTo)
+VALUES 
+('Dell Desktop', 'Desktop', 'SN789012', '2022-08-20', '2022-08-25', '2023-02-15', '2024-01-05', NULL, 'Active', 10.5, '2025-08-20', '2024-08-20', 'Alice Johnson'),
+('HP Printer', 'Printer', 'SN345678', '2021-05-10', '2021-05-12', NULL, NULL, '2025-05-10', 'Disposed', 12.0, '2023-05-10', '2023-05-10', 'Facilities');
+
+-- Inserting data into MaintenanceSupportRecords table
+INSERT INTO MaintenanceSupportRecords (AssetID, MaintenanceDate, MaintenanceType, Description, Status, ReportedBy)
+VALUES 
+(1, '2023-04-10', 'Scheduled Maintenance', 'Quarterly system checkup', 'Completed', 'John Doe'),
+(2, '2023-07-15', 'Ad-Hoc Repair', 'Replaced faulty network card', 'Completed', 'IT Department');
+
+-- Inserting data into UserAssignments table
+INSERT INTO UserAssignments (UserName, Password, Role, Department, AssetAssigned, AccessLevel, AssignedBy, DateAssigned)
+VALUES 
+('jsmith', 'password123', 'Technician', 'IT', 'Dell Laptop', 'Technician', 'Admin', '2023-09-01'),
+('abrown', 'securepass', 'User', 'HR', 'HP Server', 'User', 'Admin', '2023-08-20');
+
+-- Inserting data into ComplianceRecords table
+INSERT INTO ComplianceRecords (ComplianceType, Description, ComplianceDate, Status, AssignedTo)
+VALUES 
+('Software License', 'Ensure compliance with Microsoft Office license', '2023-10-01', 'Pending', 'Compliance Officer'),
+('Data Protection', 'GDPR compliance for personal data', '2023-09-01', 'Compliant', 'Data Privacy Team');
+
+-- Inserting data into AssetAnalytics table
+INSERT INTO AssetAnalytics (AssetID, UtilizationRate, LifetimeCost, DowntimeHours, ReportDate)
+VALUES 
+(1, 85.50, 1500.00, 12, '2023-08-01'),
+(2, 70.30, 2000.00, 8, '2023-08-01');
+
+
+
+
+-- Insert sample data into HardwareAssets
+INSERT INTO HardwareAssets (AssetName, AssetType, SerialNumber, PurchaseDate, Status, AssignedTo)
+VALUES 
+    ('Dell Latitude 5400', 'Laptop', 'SN12345', '2022-01-15', 'Active', 'John Doe'),
+    ('HP ProLiant DL380', 'Server', 'SN67890', '2021-05-22', 'Active', 'Server Room'),
+    ('Cisco Router 2900', 'Router', 'SN11223', '2020-03-12', 'Inactive', 'Network Operations');
+
+-- Insert sample data into SoftwareAssets
+INSERT INTO SoftwareAssets (SoftwareName, LicenseKey, ExpiryDate, MaxUsers, AssignedTo)
+VALUES 
+    ('Microsoft Office 365', 'OFF365-XYZ123', '2024-12-01', 100, 'John Doe'),
+    ('Adobe Photoshop', 'PHO2022-ABC456', '2025-06-15', 10, 'Marketing Department'),
+    ('AutoCAD', 'AUT-789-XYZ', '2023-09-10', 5, 'Engineering Team');
+
+-- Insert sample data into CloudServices
+INSERT INTO CloudServices (ServiceName, Provider, SubscriptionDate, ExpiryDate, AssignedUsers)
+VALUES 
+    ('Amazon S3', 'AWS', '2022-04-05', '2023-04-05', 'Team A, Team B'),
+    ('Azure SQL Database', 'Azure', '2021-09-01', '2022-09-01', 'Database Team'),
+    ('Google Workspace', 'Google', '2022-01-01', '2023-01-01', 'Marketing, HR');
+
+-- Insert sample data into Assets
+INSERT INTO Assets (AssetName, AssetType, SerialNumber, PurchaseDate, DeploymentDate, MaintenanceDate, UpgradeDate, DisposalDate, Status, DepreciationRate, WarrantyExpiry, SupportContractExpiry, AssignedTo)
+VALUES 
+    ('Dell Latitude 5400', 'Laptop', 'SN12345', '2022-01-15', '2022-02-01', '2023-01-15', '2023-12-01', NULL, 'Active', 10.0, '2024-01-15', '2024-12-31', 'John Doe'),
+    ('HP ProLiant DL380', 'Server', 'SN67890', '2021-05-22', '2021-06-01', '2023-05-22', '2023-10-10', NULL, 'Active', 8.0, '2023-05-22', '2023-12-31', 'Server Room');
+
+-- Insert sample data into MaintenanceSupportRecords
+INSERT INTO MaintenanceSupportRecords (AssetID, MaintenanceDate, MaintenanceType, Description, Status, ReportedBy)
+VALUES 
+    (1, '2023-01-15', 'Scheduled Maintenance', 'Routine hardware check and cleaning', 'Completed', 'John Doe'),
+    (2, '2023-03-20', 'Ad-Hoc Repair', 'Replaced faulty RAM module', 'Completed', 'IT Support');
+
+-- Insert sample data into UserAssignments
+INSERT INTO UserAssignments (UserName, Password, Role, Department, AssetAssigned, AccessLevel, AssignedBy, DateAssigned)
+VALUES 
+    ('jdoe', 'password123', 'IT Technician', 'IT', 'Dell Latitude 5400', 'Technician', 'Admin', '2022-02-01'),
+    ('asmith', 'password456', 'Engineer', 'Engineering', 'AutoCAD', 'User', 'Admin', '2022-01-10');
+
+-- Insert sample data into ComplianceRecords
+INSERT INTO ComplianceRecords (ComplianceType, Description, ComplianceDate, Status, AssignedTo)
+VALUES 
+    ('Data Protection', 'Annual review of data protection policies', '2022-12-15', 'Compliant', 'John Doe'),
+    ('Safety Inspection', 'Quarterly hardware safety checks', '2023-01-15', 'Pending', 'Facilities Manager');
+
+-- Insert sample data into AssetAnalytics
+INSERT INTO AssetAnalytics (AssetID, UtilizationRate, LifetimeCost, DowntimeHours, ReportDate)
+VALUES 
+    (1, 85.75, 1200.50, 10, '2023-01-01'),
+    (2, 90.00, 1500.75, 5, '2023-01-15');
+
